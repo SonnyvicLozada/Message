@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message - Anonymous PH</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff007f, #7f00ff);
+            --btn-color: #00ecbc;
+            --btn-hover: #00c49d;
+        }
+
+        /* 1. SPLASH SCREEN */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: #0f0c1b; display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center; z-index: 9999;
+            transition: opacity 0.5s ease-out; padding: 60px 0 30px 0; box-sizing: border-box;
+        }
+        .splash-center { display: flex; flex-direction: column; align-items: center; margin-top: auto; margin-bottom: auto; }
+        .logo-m {
+            font-size: 90px; font-weight: 900; font-family: 'Arial Black', sans-serif;
+            background: linear-gradient(45deg, #ff007f, #7f00ff, #00ecbc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(127, 0, 255, 0.5); animation: pulse 1.5s infinite alternate;
+        }
+        .app-name { font-size: 18px; letter-spacing: 5px; color: #fff; margin-top: 10px; opacity: 0.7; text-transform: uppercase; }
+        .splash-footer { font-size: 10px; color: #fff; opacity: 0.4; letter-spacing: 1px; }
+        @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.05); } }
+
+        /* 2. LOGIN PORTAL CARD */
+        .login-card {
+            background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px);
+            padding: 30px 25px; border-radius: 20px; width: 85%; max-width: 350px;
+            text-align: center; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2); display: none; position: relative;
+        }
+        .login-card h3 { margin: 0 0 10px 0; font-size: 22px; font-weight: bold; }
+        .login-card p { font-size: 13px; opacity: 0.8; margin-bottom: 25px; }
+        
+        .social-btn {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            width: 100%; padding: 12px; margin-bottom: 12px; border: none;
+            border-radius: 25px; font-weight: bold; font-size: 14px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-fb { background: #1877f2; color: #fff; }
+        .btn-fb:hover { background: #145dbf; }
+        .btn-google { background: #fff; color: #333; }
+        .btn-google:hover { background: #e6e6e6; }
+        .btn-phone { background: rgba(255, 255, 255, 0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+        .btn-phone:hover { background: rgba(255, 255, 255, 0.3); }
+
+        #phone-form-container { display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 20px; }
+        .phone-input-group { display: flex; background: #fff; border-radius: 25px; padding: 2px 5px; align-items: center; margin-bottom: 12px; }
+        .phone-prefix { color: #333; font-weight: bold; padding-left: 12px; font-size: 14px; }
+        .phone-input-group input { border: none; background: none; padding: 10px; width: 100%; font-size: 14px; color: #333; outline: none; }
+        .btn-register-submit { background: var(--btn-color); color: #111; border: none; padding: 12px; width: 100%; font-weight: bold; border-radius: 25px; cursor: pointer; font-size: 14px; transition: 0.3s; }
+        .btn-register-submit:hover { background: var(--btn-hover); }
+
+        /* 3. MAIN APP CONTENT */
+        body {
+            background: var(--bg-gradient); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; color: #fff; padding: 20px 0; box-sizing: border-box; transition: background 0.5s ease;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px);
+            padding: 25px; border-radius: 20px; width: 85%; max-width: 350px;
+            text-align: center; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2); display: none; position: relative;
+        }
+
+        .card-header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 0 5px; }
+        .theme-selector { display: flex; gap: 8px; }
+        .theme-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; transition: transform 0.2s; }
+        .theme-dot:hover { transform: scale(1.2); }
+        .t1 { background: linear-gradient(135deg, #ff007f, #7f00ff); }
+        .t2 { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+        .t3 { background: linear-gradient(135deg, #11998e, #38ef7d); }
+
+        .stalker-eye-btn {
+            background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff; width: 32px; height: 32px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 14px; cursor: pointer; transition: 0.3s;
+        }
+        .stalker-eye-btn:hover { background: #fff; color: #ff007f; transform: scale(1.1); }
+
+        h2 { margin: 10px 0 5px 0; font-size: 24px; font-weight: bold; }
+        p { font-size: 13px; opacity: 0.9; margin: 0 0 15px 0; }
+        
+        .prompt-box { background: #fff; color: #333; padding: 12px; border-radius: 12px; font-weight: bold; margin-bottom: 15px; font-size: 14px; }
+        .suggestions-container { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 15px; }
+        .suggest-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; padding: 5px 10px; border-radius: 15px; font-size: 11px; cursor: pointer; }
+        .suggest-btn:hover { background: #fff; color: #333; }
+
+        textarea { width: 100%; height: 90px; border-radius: 12px; border: none; padding: 12px; box-sizing: border-box; resize: none; font-size: 14px; margin-bottom: 15px; outline: none; }
+        button.submit-btn { background: var(--btn-color); color: #111; border: none; padding: 12px; font-size: 15px; font-weight: bold; border-radius: 25px; cursor: pointer; width: 100%; transition: 0.3s; }
+        button.submit-btn:hover { background: var(--btn-hover); }
+
+        .footer-credits { margin-top: 25px; text-align: center; font-size: 11px; opacity: 0.7; letter-spacing: 0.5px; line-height: 1.5; display: none; }
+        .fb-link { color: #1877f2; font-size: 22px; display: inline-block; margin-top: 8px; transition: transform 0.2s, color 0.2s; background: #fff; width: 35px; height: 35px; line-height: 36px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .fb-link:hover { transform: scale(1.15); color: #145dbf; }
+
+        /* PREMIUM LOCK MODAL */
+        .premium-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 10000; }
+        .premium-card { background: #1e1b2e; border: 2px solid #ff007f; border-radius: 25px; width: 85%; max-width: 320px; padding: 25px; text-align: center; color: #fff; box-shadow: 0 10px 30px rgba(255, 0, 127, 0.3); }
+        .premium-card h3 { margin: 0 0 10px 0; font-size: 20px; color: #ff007f; }
+        .premium-card p { font-size: 13px; opacity: 0.8; line-height: 1.4; margin-bottom: 20px; }
+        .premium-features { text-align: left; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 12px; font-size: 12px; margin-bottom: 20px; }
+        .premium-features div { margin-bottom: 6px; }
+        .premium-features i { color: #00ecbc; margin-right: 6px; }
+        .pay-btn { background: linear-gradient(45deg, #ff007f, #7f00ff); color: white; border: none; padding: 12px; width: 100%; font-weight: bold; border-radius: 25px; cursor: pointer; font-size: 14px; }
+        .close-premium-btn { background: none; border: none; color: #aaa; margin-top: 15px; font-size: 12px; cursor: pointer; text-decoration: underline; }
+
+        /* FLOATING HEADSET CS BUTTON WITH WAVE & RGB EFFECT */
+        .cs-floating-btn {
+            position: fixed; bottom: 25px; right: 25px;
+            background: linear-gradient(45deg, #ff007f, #ff5252, #7f00ff);
+            background-size: 200% 200%;
+            color: white; width: 55px; height: 55px;
+            border-radius: 50%; display: none; justify-content: center; align-items: center;
+            border: 2px solid rgba(255,255,255,0.4);
+            cursor: pointer; z-index: 999; font-size: 22px;
+            
+            /* Umaalon at nagbabagong kulay effect sa shadow at background */
+            animation: glowWave 3s ease infinite, pulseScale 2s infinite alternate;
+            transition: transform 0.2s;
+        }
+        .cs-floating-btn:hover { transform: scale(1.15) rotate(10deg); }
+
+        /* KEYFRAMES PARA SA NAGBABAGONG KULAY AT UMAALONG SHADOW */
+        @keyframes glowWave {
+            0% {
+                background-position: 0% 50%;
+                box-shadow: 0 0 15px rgba(255, 0, 127, 0.6), 0 0 30px rgba(255, 0, 127, 0.3);
+            }
+            50% {
+                background-position: 100% 50%;
+                box-shadow: 0 0 20px rgba(0, 236, 188, 0.8), 0 0 40px rgba(0, 236, 188, 0.4);
+            }
+            100% {
+                background-position: 0% 50%;
+                box-shadow: 0 0 15px rgba(127, 0, 255, 0.6), 0 0 30px rgba(127, 0, 255, 0.3);
+            }
+        }
+        @keyframes pulseScale {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        /* CS POPUP MODAL */
+        .cs-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 10001; }
+        .cs-card { background: #1c1924; border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; width: 85%; max-width: 340px; padding: 25px; text-align: center; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .cs-card h3 { margin: 0 0 8px 0; font-size: 20px; color: #ff5252; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .cs-card p { font-size: 13px; opacity: 0.8; margin-bottom: 18px; line-height: 1.4; }
+        .cs-card textarea { width: 100%; height: 80px; border-radius: 12px; border: none; padding: 12px; box-sizing: border-box; resize: none; font-size: 14px; margin-bottom: 15px; background: #fff; color: #333; }
+        .cs-actions { display: flex; gap: 10px; }
+        .cs-btn-send { flex: 1; background: #ff5252; color: #fff; border: none; padding: 11px; font-weight: bold; border-radius: 20px; cursor: pointer; font-size: 13px; }
+        .cs-btn-cancel { flex: 1; background: rgba(255,255,255,0.1); color: #fff; border: none; padding: 11px; font-weight: bold; border-radius: 20px; cursor: pointer; font-size: 13px; }
+        .cs-btn-send:hover { background: #ff3333; }
+        .cs-btn-cancel:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen">
+    <div class="splash-center">
+        <div class="logo-m">M</div>
+        <div class="app-name">Message</div>
+    </div>
+    <div class="splash-footer">© All Rights Reserved 2026</div>
+</div>
+
+<div class="login-card" id="login-portal">
+    <div style="font-size: 45px; margin-bottom: 10px;">🔐</div>
+    <h3>Log in to Continue</h3>
+    <p>Please connect an account to send or view secure messages.</p>
+
+    <button class="social-btn btn-fb" onclick="simulateSocialLogin('Facebook')">
+        <i class="fab fa-facebook-f"></i> Continue with Facebook
+    </button>
+    <button class="social-btn btn-google" onclick="simulateSocialLogin('Google')">
+        <i class="fab fa-google"></i> Continue with Google
+    </button>
+    <button class="social-btn btn-phone" onclick="togglePhoneForm()">
+        <i class="fas fa-phone-alt"></i> Use Phone Number
+    </button>
+
+    <div id="phone-form-container">
+        <div class="phone-input-group">
+            <span class="phone-prefix">+63</span>
+            <input type="tel" id="phone-number" placeholder="9123456789" maxlength="10">
+        </div>
+        <button class="btn-register-submit" onclick="submitPhoneRegister()">Create Account / Login</button>
+    </div>
+</div>
+
+<div class="card" id="main-card">
+    <div class="card-header-controls">
+        <div class="theme-selector">
+            <div class="theme-dot t1" onclick="changeTheme('t1')"></div>
+            <div class="theme-dot t2" onclick="changeTheme('t2')"></div>
+            <div class="theme-dot t3" onclick="changeTheme('t3')"></div>
+        </div>
+        <div class="stalker-eye-btn" onclick="openPremiumModal()" title="See Who Stalked You">
+            <i class="fa-solid fa-eye"></i>
+        </div>
+    </div>
+
+    <h2>💬 Message</h2>
+    <p id="app-desc">Send me anonymous messages!</p>
+
+    <div class="prompt-box" id="prompt-text">
+        Anong masasabi mo sa akin na hindi mo kayang sabihin nang harapan? 🤔
+    </div>
+
+    <div class="suggestions-container" id="suggestions-box">
+        <button type="button" class="suggest-btn" onclick="fillMessage('Hi, kamusta ka na?')">👋 Hi, kamusta ka na?</button>
+        <button type="button" class="suggest-btn" onclick="fillMessage('May aaminin sana ako sa’yo...')">👀 May aaminin ako...</button>
+        <button type="button" class="suggest-btn" onclick="fillMessage('Sana ako nalang.. 🥲')">🥲 Sana ako nalang..</button>
+        <button type="button" class="suggest-btn" onclick="fillMessage('Aning favourite food mo?')">Anong favourite food mo?</button>
+    </div>
+
+    <form action="send.php" method="POST">
+        <input type="hidden" name="msg_type" value="anonymous">
+        <textarea id="message-area" name="anon_message" placeholder="Isulat mo na ang tsimis o hugot mo rito..." required></textarea>
+        <button type="submit" class="submit-btn" id="submit-text">I-send nang Palihim 🚀</button>
+    </form>
+</div>
+
+<div class="premium-modal" id="premium-modal">
+    <div class="premium-card">
+        <i class="fa-solid fa-unlock-keyhole" style="font-size: 40px; color: #ff007f; margin-bottom: 15px;"></i>
+        <h3>Unlock Stalker Hints!</h3>
+        <p>Gusto mo bang malaman kung sino-sino ang mga palihim na nag-stalk at nag-view ng profile link mo?</p>
+        
+        <div class="premium-features">
+            <div><i class="fa-solid fa-check"></i> See exact location/city of the stalker</div>
+            <div><i class="fa-solid fa-check"></i> See network provider & device model</div>
+            <div><i class="fa-solid fa-check"></i> Reveal time and frequency of views</div>
+        </div>
+
+        <button class="pay-btn" onclick="triggerPayment()">Unlock Now (₱49.00 via GCash/Maya)</button>
+        <button class="close-premium-btn" onclick="closePremiumModal()">Saka na muna</button>
+    </div>
+</div>
+
+<div class="cs-floating-btn" id="cs-btn" onclick="openCSModal()" title="Contact Support / Report Bug">
+    <i class="fa-solid fa-headset"></i>
+</div>
+
+<div class="cs-modal" id="cs-modal">
+    <div class="cs-card">
+        <h3><i class="fa-solid fa-headset"></i> Customer Service</h3>
+        <p>May nahanap ka bang bug o problema sa system? I-report kay Admin Mr. Vic para maayos agad natin!</p>
+        
+        <form action="https://formsubmit.co/IYONG_GMAIL_DITO@gmail.com" method="POST">
+            <input type="hidden" name="_subject" value="System Bug Report / Urgent Support Request">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_template" value="table">
+            
+            <textarea name="Bug_Report_Details" placeholder="I-detalye rito ang error o error codes na lumabas sa app mo..." required></textarea>
+            
+            <div class="cs-actions">
+                <button type="submit" class="cs-btn-send">Submit Bug ✉️</button>
+                <button type="button" class="cs-btn-cancel" onclick="closeCSModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="footer-credits" id="footer-credits">
+    Created by MR Sonnyvic<br>
+    © All Rights Reserved 2026<br>
+    <a href="https://www.facebook.com/sonnyvic011825" target="_blank" class="fb-link">
+        <i class="fab fa-facebook"></i>
+    </a>
+</div>
+
+<script>
+    // THEME TRANSITIONS
+    function changeTheme(theme) {
+        const root = document.documentElement;
+        if (theme === 't1') {
+            root.style.setProperty('--bg-gradient', 'linear-gradient(135deg, #ff007f, #7f00ff)');
+            root.style.setProperty('--btn-color', '#00ecbc');
+            root.style.setProperty('--btn-hover', '#00c49d');
+        } else if (theme === 't2') {
+            root.style.setProperty('--bg-gradient', 'linear-gradient(135deg, #00c6ff, #0072ff)');
+            root.style.setProperty('--btn-color', '#ff5252');
+            root.style.setProperty('--btn-hover', '#ff3d3d');
+        } else if (theme === 't3') {
+            root.style.setProperty('--bg-gradient', 'linear-gradient(135deg, #11998e, #38ef7d)');
+            root.style.setProperty('--btn-color', '#ffeb3b');
+            root.style.setProperty('--btn-hover', '#fdd835');
+        }
+    }
+
+    function fillMessage(text) {
+        document.getElementById('message-area').value = text;
+    }
+
+    function togglePhoneForm() {
+        var container = document.getElementById('phone-form-container');
+        container.style.display = (container.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function simulateSocialLogin(platform) {
+        alert("Connecting to " + platform + " secure API authentication...");
+        enterMainApp();
+    }
+
+    function submitPhoneRegister() {
+        var num = document.getElementById('phone-number').value;
+        if(num.length < 10 || isNaN(num)) {
+            alert("Mangyaring maglagay ng tamang 10-digit phone number (ex. 9123456789).");
+            return;
+        }
+        alert("OTP Code sent to +63" + num + "! Verification Successful.");
+        enterMainApp();
+    }
+
+    function enterMainApp() {
+        document.getElementById('login-portal').style.display = 'none';
+        document.getElementById('main-card').style.display = 'block';
+        document.getElementById('footer-credits').style.display = 'block';
+        document.getElementById('cs-btn').style.display = 'flex'; 
+    }
+
+    function openPremiumModal() { document.getElementById('premium-modal').style.display = 'flex'; }
+    function closePremiumModal() { document.getElementById('premium-modal').style.display = 'none'; }
+    function triggerPayment() { alert("Redirecting to payment gateway... (Gcash/Maya simulation integration)"); }
+
+    function openCSModal() { document.getElementById('cs-modal').style.display = 'flex'; }
+    function closeCSModal() { document.getElementById('cs-modal').style.display = 'none'; }
+
+    // SPLASH SCREEN TIMER
+    setTimeout(function() {
+        var splash = document.getElementById('splash-screen');
+        var loginPortal = document.getElementById('login-portal');
+        splash.style.opacity = 0;
+        setTimeout(function() {
+            splash.style.display = 'none';
+            loginPortal.style.display = 'block';
+        }, 500);
+    }, 3000);
+</script>
+
+</body>
+</html>
